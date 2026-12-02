@@ -1,0 +1,21 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Data and full log (only the sample log is committed)
+data/
+logs/*
+!logs/collector_sample.log
+
+# Environment and editor files
+.env
+.vscode/
+.idea/
+.DS_Store
