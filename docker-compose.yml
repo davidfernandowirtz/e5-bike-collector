@@ -16,9 +16,9 @@ services:
   collector:
     build: .
     environment:
-      GBFS_URL: https://api.citybik.es/gbfs/2/bicicorunha/gbfs.json
-      DATABASE_URL: postgresql+psycopg2://bikes:bikes@db:5432/bikes
-      EVERY_SECONDS: "300"
+      GBFS_URL: ${GBFS_URL}
+      DATABASE_URL: ${DATABASE_URL}
+      EVERY_SECONDS: ${EVERY_SECONDS}
     volumes:
       - ./logs:/app/logs          # the log file stays on your computer
     depends_on:
