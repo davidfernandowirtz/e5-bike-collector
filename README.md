@@ -34,7 +34,12 @@ Source: [`notebooks/E5_explore_feed.ipynb`](notebooks/E5_explore_feed.ipynb). Th
 
 ## 3. Tables
 
-(The tables of `schema.sql` and **why** you chose the primary key of `station_status`.)
+- **`stations`**: Stores one row per station with `station_id` (`TEXT`) as the primary key, along with `name` (`TEXT`), `lat` (`FLOAT`), `lon` (`FLOAT`), and `capacity` (`INTEGER`).
+- **`station_status`**: Stores one row per station and reporting moment, with `station_id` (`TEXT`, foreign key referencing `stations`), `last_reported` (`TIMESTAMPTZ`, converted from the feed's Unix timestamp), `num_bikes_available` (`INTEGER`), `num_docks_available` (`INTEGER`), `is_renting` (`BOOLEAN`), and `is_returning` (`BOOLEAN`).
+
+### Primary key of `station_status`
+
+We chose the primary key (station_id, last_reported) because a single snapshot is uniquely identified by the station and the timestamp when that station reported its status. This prevents storing the same snapshot twice.
 
 ## 4. Docker
 
