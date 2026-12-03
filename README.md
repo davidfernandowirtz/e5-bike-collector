@@ -10,7 +10,27 @@ Project board: (link) · Merged pull requests: (link to the Pull requests tab wi
 
 ## 2. The feed
 
-(From `notebooks/E5_explore_feed.ipynb`: the table of fields, number of stations, `ttl`.)
+Source: [`notebooks/E5_explore_feed.ipynb`](notebooks/E5_explore_feed.ipynb). The feed is read from the index `gbfs.json` (auto-discovery); the URLs are never hard-coded.
+
+| Field | File | Meaning | Stored in |
+|---|---|---|---|
+| `station_id` | both | Unique station identifier (a hash string); the key that joins both files | `stations` (PK) and `station_status` (part of PK) |
+| `name` | station_information | Station name | `stations` |
+| `lat`, `lon` | station_information | Station coordinates (WGS84) | `stations` |
+| `capacity` | station_information | Number of docks in the station | `stations` |
+| `address`, `post_code`, `rental_methods`, `rental_uris` | station_information | Street address, postcode, payment methods, rental links | Not stored |
+| `last_reported` | station_status | Unix time (seconds, UTC) of the station's last report; stored as `timestamptz` | `station_status` (part of PK) |
+| `num_bikes_available` | station_status | Bikes that can be rented now | `station_status` |
+| `num_docks_available` | station_status | Free docks where a bike can be returned | `station_status` |
+| `is_renting`, `is_returning` | station_status | Whether the station currently allows renting / returning | `station_status` |
+| `is_installed`, `vehicle_types_available` | station_status | Station installed flag; bikes split by type (e-bike / bike) | Not stored |
+
+- Number of stations: 79 (capacity from 15 to 29, mean 18.9).
+- `ttl`: 0 in `gbfs.json`, `station_information` and `station_status` (data is live, no minimum wait). The collector still uses `EVERY_SECONDS` (300) and never polls faster than `max(ttl, EVERY_SECONDS)`.
+- Anything surprising:
+  - `ttl` is 0, not 60 as in the mock feed.
+  - Every station changed `last_reported` within one minute (79 of 79), although only 18 changed their number of bikes, so `last_reported` is refreshed even when nothing changed.
+  - 18 of 79 stations have `num_bikes_available + num_docks_available` below `capacity` (usually by 1 to 3): broken docks or bikes under maintenance are not counted as either.
 
 ## 3. Tables
 
