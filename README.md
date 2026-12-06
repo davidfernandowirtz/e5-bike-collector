@@ -43,11 +43,34 @@ We chose the primary key (station_id, last_reported) because a single snapshot i
 
 ## 4. Docker
 
-(How the collector runs in Docker, what happens after an error or a reboot, where the data and the log are.)
+The collector runs using Docker Compose with two services defined in `docker-compose.yml`:
+- **`db`**: PostgreSQL 16 (`postgres:16`), exposed on port `5432`, which stores the database persistently in the named Docker volume `pgdata`.
+- **`collector`**: Python 3.12 container built from `Dockerfile` that runs `collector.py` every 300 seconds (`EVERY_SECONDS=300`).
+
+### Useful commands
+- **Build and start in the background:** `docker compose up -d --build`
+- **Follow container or file logs:** `docker compose logs -f collector` or `tail -f logs/collector.log`
+- **Stop containers without losing data:** `docker compose stop` or `docker compose down` (the `pgdata` volume keeps all collected rows; avoid `docker compose down -v`, which removes the volume).
+
+### Error handling, restarts, and storage
+- **Restarts:** Both containers use `restart: unless-stopped`, so Docker automatically restarts them if they crash or after a system reboot. Inside `collector.py`, database connection failures at start-up are retried in a loop, and any HTTP, JSON, or database error during a round is caught and logged without stopping the process.
+- **Data and logs:** All tables (`stations` and `station_status`) persist inside the `pgdata` volume, while the execution log is written to `./logs/collector.log` on the host via a bind mount.
 
 ## 5. 24-hour check
 
-(The query that counts snapshots per hour, its result as a table, and the explanation of any hour with fewer rows than expected. The end of the log is in `logs/collector_sample.log`.)
+The collector ran for over 26 hours (from `2026-12-05 11:08:39+00` to `2026-12-06 13:47+00`), recording 79 stations per round (12 rounds per full hour = 948 rows/hour). The last 50 lines of the log are saved in [`logs/collector_sample.log`](logs/collector_sample.log).
+
+### Query
+
+```sql
+SELECT
+    date_trunc('hour', last_reported) AS hora_utc,
+    COUNT(DISTINCT last_reported) AS snapshots_distintos,
+    COUNT(*) AS filas_totales
+FROM station_status
+GROUP BY 1
+ORDER BY 1;
+```
 
 ## 6. Analysis
 
