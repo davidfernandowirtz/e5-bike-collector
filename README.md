@@ -6,7 +6,46 @@ Project board: (link) · Merged pull requests: [is:pr is:merged](https://github.
 
 ## 1. How to run
 
-(Steps to start PostgreSQL and the collector with Docker, and to run the notebooks. Someone who has never seen the project must be able to follow them.)
+**Requirements:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) (with Docker Compose), Python 3.12 and Git.
+
+### 1.1 Start PostgreSQL and the collector
+
+```bash
+git clone https://github.com/davidfernandowirtz/e5-bike-collector.git
+cd e5-bike-collector
+docker compose up -d --build
+```
+
+This starts two containers (see [section 4](#4-docker)):
+
+- `db`: PostgreSQL 16 on `localhost:5432` (user, password and database: `bikes`).
+- `collector`: reads the BiciCoruña feed from `gbfs.json` every 300 seconds and stores it in the `stations` and `station_status` tables.
+
+Check that it works:
+
+```bash
+docker compose ps                      # both containers must be "running"
+docker compose logs -f collector       # one "Round OK: received 79 rows, inserted 79" line every 5 minutes
+docker compose exec db psql -U bikes -d bikes -c "SELECT count(*) FROM station_status;"
+```
+
+The feed URL, the database URL and the interval are set in `docker-compose.yml` (`GBFS_URL`, `DATABASE_URL`, `EVERY_SECONDS`). To test without the real feed, run `python mock_gbfs.py` and set `GBFS_URL=http://host.docker.internal:8001/gbfs.json`.
+
+To stop the containers without losing data, run `docker compose stop` or `docker compose down`. Do not use `docker compose down -v`, because it deletes the `pgdata` volume.
+
+### 1.2 Run the notebooks
+
+The `db` container must be running. In another terminal, from the project folder:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate              # Windows (PowerShell): .venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+jupyter notebook notebooks/
+```
+
+- [`E5_explore_feed.ipynb`](notebooks/E5_explore_feed.ipynb) reads the live feed and needs only internet access, not the database.
+- [`E5_analysis.ipynb`](notebooks/E5_analysis.ipynb) connects to `localhost:5432`. Use **Kernel → Restart & Run All**. Section 1 loads the sample week from `data/` into `sample_stations` and `sample_status`, and section 2 runs every query in `sql/`. Q1–Q7 only need the sample. Q8a and Q8b use the `station_status` and `stations` tables, so they only return rows after the collector has been running.
 
 ## 2. The feed
 
