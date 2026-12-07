@@ -58,7 +58,7 @@ The collector runs using Docker Compose with two services defined in `docker-com
 
 ## 5. 24-hour check
 
-The collector ran from `2026-12-05 11:08:39+00` to `2026-12-07 11:29:28+00` (~48 hours elapsed, over 26 hours of active polling), recording 79 stations per round (12 rounds per full hour = 948 rows/hour). The last 50 lines of the log are saved in [`logs/collector_sample.log`](logs/collector_sample.log).
+The collector ran from `2026-12-05 11:08:39+00` to `2026-12-07 11:31:09+00` (~48 hours elapsed, over 26 hours of active polling), recording 79 stations per round (12 rounds per full hour = 948 rows/hour). The last 50 lines of the log are saved in [`logs/collector_sample.log`](logs/collector_sample.log).
 
 ### Query
 
