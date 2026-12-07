@@ -2,7 +2,7 @@
 
 Members: **A** = David Manuel Marín Martínez ([@davidfernandowirtz](https://github.com/davidfernandowirtz)) · **B** = Raúl Antelo Ramírez ([@Raul-Antelo](https://github.com/Raul-Antelo))
 
-Project board: (link) · Merged pull requests: [is:pr is:merged](https://github.com/davidfernandowirtz/e5-bike-collector/pulls?q=is%3Apr+is%3Amerged)
+Project board: [davidfernandowirtz/projects/1](https://github.com/users/davidfernandowirtz/projects/1) · Merged pull requests: [is:pr is:merged](https://github.com/davidfernandowirtz/e5-bike-collector/pulls?q=is%3Apr+is%3Amerged)
 
 ## 1. How to run
 
@@ -163,4 +163,4 @@ The queries are in [`sql/`](sql/) and the results in [`notebooks/E5_analysis.ipy
 | 24 hours of collection | [Section 5](#5-24-hour-check) (hourly query and table, with the gaps explained) · [collector_sample.log](logs/collector_sample.log) |
 | Idempotent load | [E5_analysis.ipynb](notebooks/E5_analysis.ipynb), section 1 (`INSERT ... ON CONFLICT DO NOTHING` run twice; the second run inserts 0 rows) |
 | Questions 1–8 | [sql/](sql/) · [E5_analysis.ipynb](notebooks/E5_analysis.ipynb), section 2 · [section 6](#6-analysis) |
-| Collaboration | (link to the board) · [Merged pull requests](https://github.com/davidfernandowirtz/e5-bike-collector/pulls?q=is%3Apr+is%3Amerged) |
+| Collaboration | [Project board](https://github.com/users/davidfernandowirtz/projects/1) · [Merged pull requests](https://github.com/davidfernandowirtz/e5-bike-collector/pulls?q=is%3Apr+is%3Amerged) |
