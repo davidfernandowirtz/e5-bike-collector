@@ -132,21 +132,35 @@ Hours with fewer than 948 rows:
 
 ## 6. Analysis
 
-(One or two lines per question with the main result. The queries are in `sql/` and the results in `notebooks/E5_analysis.ipynb`.)
+The queries are in [`sql/`](sql/) and the results in [`notebooks/E5_analysis.ipynb`](notebooks/E5_analysis.ipynb). Questions 1–7 use the sample week (`sample_status`, 25 stations, 2026-04-06 to 2026-04-12, 49,740 rows). Q8a and Q8b use our own collected data (`station_status` and `stations`, 79 stations).
+
+| Q | Main result |
+|---|---|
+| [Q1](sql/q1_latest_status.sql) Latest status | Every station's latest snapshot is from 2026-04-12 23:55 UTC. Central and coastal stations (Obelisco, Ciudad Vieja, Oza) are 100% full, while peripheral and uphill stations (A Falperra, Castrillón, Eirís) are empty (0%). |
+| [Q2](sql/q2_often_empty.sql) Often empty | A Falperra (16.62% of its snapshots), Palexco (16.57%) and Cuatro Camiños (16.52%) are most often empty, followed by Agra do Orzán (15.86%) and Eirís (15.76%). The top 5 has no ties. With a tie, `RANK` would give the tied stations the same position and skip the next one. |
+| [Q3](sql/q3_biggest_drop.sql) Biggest drop | The biggest 5-minute drop is 4 bikes (stations 14 and 10). After that, 119 drops of 3 bikes are tied, so places 3–5 depend on the tie-breaker. |
+| [Q4](sql/q4_daily_profile.sql) Daily profile | On weekdays, availability falls with the morning commute, from 50.2% at 06:00 to 36.4% at 09:00, and then recovers. At weekends the lowest point comes earlier (38.2% at 06:00), and availability climbs to 57.4% by 14:00. |
+| [Q5](sql/q5_moving_average.sql) Moving average | Both windows give the same values until the gap (12:55–15:00 on 9 April). At 15:00, `ROWS` still averages the last 13 rows, including data from before 13:00 (9.62 bikes). `RANGE` only uses the last hour of real time (1 row, 11 bikes), so `RANGE` is the right choice when there are gaps. |
+| [Q6](sql/q6_gaps.sql) Gaps | The week has one gap: nothing was stored from 9 April 12:55 to 15:00 (2 h 05 min, 24 missing rounds). |
+| [Q7](sql/q7_emptied.sql) Emptied | Agra do Orzán became empty most often (72 times, about 10 a day), followed by Riazor (66) and Elviña (64). A Falperra, Zalaeta and Palexco tie for 8th place, and `RANK` then skips to 11th. |
+| [Q8a](sql/q8a_own_question.sql) Turnover (A) | Over 300 valid 5-minute intervals, Puerta Real has the highest turnover (377 movements: 194 taken, 183 returned), followed by Plaza de Pontevedra (292) and Obelisco (284). Torre de Hércules and Plaza de Tabacos tie for 4th place (254 each). |
+| [Q8b](sql/q8b_own_question.sql) Longest empty spell (B) | 53 of the 79 stations were empty at least once. We discard spells that cross the collector gaps. The longest real spell is Agrela I, empty from 23:24 on 2026-12-05 to 09:02 on 2026-12-06 (9 h 38 min, 116 snapshots), followed by Agrela II (8 h 32 min), Marineda (7 h 54 min) and Sardiñeira-Intermodal (7 h 03 min). All four happen overnight. |
 
 ## 7. Use of AI
 
-(Tools you used, for what, and how you checked the results.)
+- **Tools:** Claude (Claude Code).
+- **What we used it for:** Only as a coding assistant: help writing and fixing the Python (collector, notebook) and the SQL queries. The design decisions, the analysis and the interpretation of the results are our own.
+- **How we checked the results:** We ran every query against PostgreSQL in `E5_analysis.ipynb` and compared the output with the comment in each `.sql` file. We checked edge cases by hand (ties in `RANK`, the 12:55–15:00 gap in Q5 and Q6, and spells crossing collector gaps in Q8b). We checked the 24-hour run (section 5) against `logs/collector_sample.log`. We did not keep any AI-generated code that we did not understand or could not test.
 
 ## 8. Evidence
 
 | Item | Where it can be seen |
 |---|---|
-| Feed explored | Section 2 · [E5_explore_feed.ipynb](notebooks/E5_explore_feed.ipynb) |
-| Tables and primary key | [schema.sql](schema.sql) · section 3 |
+| Feed explored | [Section 2](#2-the-feed) · [E5_explore_feed.ipynb](notebooks/E5_explore_feed.ipynb) |
+| Tables and primary key | [schema.sql](schema.sql) · [section 3](#3-tables) |
 | Collector | [collector.py](collector.py) · [collector_sample.log](logs/collector_sample.log) |
-| Docker | Section 4 |
-| 24 hours of collection | Section 5 |
-| Idempotent load | [E5_analysis.ipynb](notebooks/E5_analysis.ipynb), section 1 |
-| Questions 1–8 | [sql/](sql/) · [E5_analysis.ipynb](notebooks/E5_analysis.ipynb), section 2 |
-| Collaboration | (link to the board) · (link to the merged pull requests) |
+| Docker | [docker-compose.yml](docker-compose.yml) · [Dockerfile](Dockerfile) · [section 4](#4-docker) |
+| 24 hours of collection | [Section 5](#5-24-hour-check) (hourly query and table, with the gaps explained) · [collector_sample.log](logs/collector_sample.log) |
+| Idempotent load | [E5_analysis.ipynb](notebooks/E5_analysis.ipynb), section 1 (`INSERT ... ON CONFLICT DO NOTHING` run twice; the second run inserts 0 rows) |
+| Questions 1–8 | [sql/](sql/) · [E5_analysis.ipynb](notebooks/E5_analysis.ipynb), section 2 · [section 6](#6-analysis) |
+| Collaboration | (link to the board) · [Merged pull requests](https://github.com/davidfernandowirtz/e5-bike-collector/pulls?q=is%3Apr+is%3Amerged) |
