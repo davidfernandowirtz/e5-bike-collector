@@ -58,7 +58,7 @@ The collector runs using Docker Compose with two services defined in `docker-com
 
 ## 5. 24-hour check
 
-The collector ran from `2026-12-05 11:08:39+00` to `2026-12-07 11:31:09+00` (~48 hours elapsed, over 26 hours of active polling), recording 79 stations per round (12 rounds per full hour = 948 rows/hour). The last 50 lines of the log are saved in [`logs/collector_sample.log`](logs/collector_sample.log).
+The collector ran from `2026-12-05 11:08:39+00` to `2026-12-07 11:31:09+00` (~48 hours elapsed, continuous polling until 2026-12-06 13:13 UTC; after that, irregular and sporadic rounds due to host suspension), recording 79 stations per round (12 rounds per full hour = 948 rows/hour). The last 50 lines of the log are saved in [`logs/collector_sample.log`](logs/collector_sample.log).
 
 ### Query
 
@@ -112,7 +112,9 @@ ORDER BY 1;
 | `2026-12-07 04:00:00+00` | 79 | 1.0 |
 | `2026-12-07 08:00:00+00` | 79 | 1.0 |
 | `2026-12-07 10:00:00+00` | 79 | 1.0 |
-| `2026-12-07 11:00:00+00` | 79 | 1.0 |
+| `2026-12-07 11:00:00+00` | 158 | 2.0 |
+
+Gap explanation: All missing or incomplete hours are due to the host computer being suspended while the collector was running in Docker. This interrupted polling, causing missing rounds and irregular collection intervals.
 
 ## 6. Analysis
 
