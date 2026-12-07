@@ -114,7 +114,21 @@ ORDER BY 1;
 | `2026-12-07 10:00:00+00` | 79 | 1.0 |
 | `2026-12-07 11:00:00+00` | 158 | 2.0 |
 
-Gap explanation: All missing or incomplete hours are due to the host computer being suspended while the collector was running in Docker. This interrupted polling, causing missing rounds and irregular collection intervals.
+### Gap explanation
+
+The table groups rows by `last_reported`, the timestamp each station sends in the feed (API clock). It is not the time the collector took the snapshot. The log timestamps come from the container clock. Each `inserted 79` line in the log is a round that was actually stored (`inserted` is summed from `cursor.rowcount`), so every round in the log appears in the table.
+
+Hours with fewer than 948 rows:
+
+| Hour(s) (UTC) | Rows | Cause |
+| :--- | :---: | :--- |
+| 2026-12-05 11:00 | 790 | **Start of collection.** The collector started at 11:08, so the hour is incomplete by definition. |
+| 2026-12-05 13:00 · 14:00 · 22:00 · 23:00 | 395 · 711 · 474 · 869 | **Not verifiable from the log sample.** These rounds fall outside the 50 lines saved in `collector_sample.log`. The most likely cause is the same host suspension/sleep described below, but we cannot confirm it. |
+| 2026-12-06 13:00 · 14:00 | 790 · 474 | **Irregular intervals.** From 13:13 to 15:04 the rounds are 11, 7, 7, 9, 17, 6.5 and 19 minutes apart instead of 5. The host was entering and leaving sleep, so the `time.sleep()` between rounds lasted longer than configured. |
+| 2026-12-06 15:00 → 2026-12-07 10:00 | 0–158 | **Host suspended.** After 15:04 only sporadic rounds were captured (15:55, 16:00, 16:22, 17:49, 21:38, 22:25, 03:34, 08:21, 10:22). The computer running Docker Desktop was suspended, which froze the collector container. On each wake-up it ran one round and the host went back to sleep. Hours with no rounds at all are missing from the table. |
+| 2026-12-07 11:00 | 158 | **End of collection.** Two rounds (11:26 and 11:31), then the collector was stopped. |
+
+**Hour offset between log and table.** Two rounds appear in a different hour in the log and in the table: the log has a round at 17:49 (06/12) and another at 03:34 (07/12), but the table shows them under 18:00 and 04:00. Because the table uses `last_reported` (API time) and the log uses the container clock, this means the container clock was behind real time after waking from suspension, by at least 11 and 26 minutes respectively. This is a known WSL2 behaviour: the VM clock is not resynchronised immediately after the host resumes. No data was lost; only the log timestamps of those two rounds are inaccurate.
 
 ## 6. Analysis
 
