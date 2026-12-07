@@ -1,8 +1,8 @@
 # E5 · Bike collector
 
-Members: **A** = (name, GitHub user) · **B** = (name, GitHub user)
+Members: **A** = David Manuel Marín Martínez ([@davidfernandowirtz](https://github.com/davidfernandowirtz)) · **B** = Raúl Antelo Ramírez ([@Raul-Antelo](https://github.com/Raul-Antelo))
 
-Project board: (link) · Merged pull requests: (link to the Pull requests tab with the filter `is:pr is:merged`)
+Project board: (link) · Merged pull requests: [is:pr is:merged](https://github.com/davidfernandowirtz/e5-bike-collector/pulls?q=is%3Apr+is%3Amerged)
 
 ## 1. How to run
 
